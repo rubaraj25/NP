@@ -1,0 +1,179 @@
+{% extends 'products/base.html' %}
+
+{% block content %}
+
+
+<!-- Hero Banner -->
+<section style="background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)),
+                url('https://images.unsplash.com/photo-1599940824399-b87987ceb72a?w=1600')
+                center/cover no-repeat;
+                min-height: 500px;"
+         class="d-flex align-items-center">
+    <div class="container text-center text-white py-5">
+        <h1 class="display-4 fw-bold mb-3">🌿 Pure. Natural. Handcrafted.</h1>
+        <p class="lead mb-4">
+            Discover the goodness of nature with our handcrafted products
+            made from the finest natural ingredients.
+        </p>
+        <a href="{% url 'product_list' %}" class="btn btn-light btn-lg text-success fw-bold me-3">
+            Shop Now
+        </a>
+        <a href="#categories" class="btn btn-outline-light btn-lg">
+            Explore Categories
+        </a>
+    </div>
+</section>
+
+<!-- Features Strip -->
+<section style="background-color: #f0ebe3;" class="py-4">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-md-3 col-6 mb-3">
+                <h4>🌱</h4>
+                <p class="fw-bold mb-0">100% Natural</p>
+                <small class="text-muted">No chemicals</small>
+            </div>
+            <div class="col-md-3 col-6 mb-3">
+                <h4>🤝</h4>
+                <p class="fw-bold mb-0">Handcrafted</p>
+                <small class="text-muted">Made with love</small>
+            </div>
+            <div class="col-md-3 col-6 mb-3">
+                <h4>🚚</h4>
+                <p class="fw-bold mb-0">Fast Delivery</p>
+                <small class="text-muted">All over India</small>
+            </div>
+            <div class="col-md-3 col-6 mb-3">
+                <h4>♻️</h4>
+                <p class="fw-bold mb-0">Eco Friendly</p>
+                <small class="text-muted">Good for earth</small>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Categories Section -->
+<section id="categories" class="py-5">
+    <div class="container">
+        <h2 class="fw-bold text-center mb-2">Shop by Category</h2>
+        <p class="text-center text-muted mb-4">Find what you are looking for</p>
+        <div class="row justify-content-center">
+            {% for category in categories %}
+            <div class="col-md-2 col-4 mb-3 text-center">
+                <a href="{% url 'product_list' %}?category={{ category.id }}"
+                   class="text-decoration-none">
+                    <div class="card shadow-sm p-3"
+                         style="border-radius:12px; background:#f0ebe3;">
+                        {% if category.image %}
+                            <img src="{{ category.image.url }}"
+                                 style="width:60px; height:60px; object-fit:cover;
+                                        border-radius:50%; margin:auto;"
+                                 class="mb-2">
+                        {% else %}
+    <div class="mx-auto mb-2 d-flex align-items-center
+                justify-content-center rounded-circle bg-success"
+         style="width:60px; height:60px;">
+        <span class="text-white fs-4">{{ category.name|first|upper }}</span>
+    </div>
+{% endif %}
+                        <p class="fw-bold mb-0 text-success"
+                           style="font-size:0.85rem;">{{ category.name }}</p>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Featured Products -->
+<section class="py-5" style="background-color: #f0ebe3;">
+    <div class="container">
+        <h2 class="fw-bold text-center mb-2">⭐ Featured Products</h2>
+        <p class="text-center text-muted mb-4">Our most loved handcrafted products</p>
+        <div class="row">
+            {% for product in featured_products %}
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow-sm">
+                    {% if product.primary_image %}
+                        <img src="{{ product.primary_image.image.url }}"
+                             class="card-img-top"
+                             style="height:220px; object-fit:cover; border-radius:12px 12px 0 0;">
+                    {% endif %}
+                    <div class="card-body">
+                        {% if product.badge %}
+                            <span class="badge mb-2"
+                                  style="background-color:#a07850;">{{ product.badge }}</span>
+                        {% endif %}
+                        <h5 class="card-title fw-bold">{{ product.name }}</h5>
+                        <p class="text-muted">{{ product.short_description|truncatewords:12 }}</p>
+                        <div class="text-warning mb-2">
+                            {% for i in "12345" %}
+                                {% if forloop.counter <= product.average_rating %}★{% else %}☆{% endif %}
+                            {% endfor %}
+                            <small class="text-muted">({{ product.review_count }})</small>
+                        </div>
+                        {% if product.discount_price %}
+                            <span class="text-decoration-line-through text-muted">
+                                ₹{{ product.price }}</span>
+                            <span class="text-success fw-bold ms-2">
+                                ₹{{ product.discount_price }}</span>
+                        {% else %}
+                            <p class="text-success fw-bold">₹{{ product.price }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="card-footer bg-white border-0 pb-3">
+                        <a href="{% url 'product_detail' product.pk %}"
+                           class="btn btn-success w-100">View Product</a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+                <p class="text-center text-muted">
+                    No featured products yet. Mark products as featured in admin!
+                </p>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-3">
+            <a href="{% url 'product_list' %}" class="btn btn-success btn-lg">
+                View All Products →
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="fw-bold text-center mb-2">💬 What Our Customers Say</h2>
+        <p class="text-center text-muted mb-4">Real reviews from happy customers</p>
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <div class="card shadow-sm p-4" style="border-left: 4px solid #3a5a40;">
+                    <p class="text-warning mb-1">★★★★★</p>
+                    <p class="fst-italic">"The herbal hair oil is amazing! My hair feels so
+                    soft and natural. Will definitely buy again!"</p>
+                    <p class="fw-bold mb-0 text-success">— Priya S., Chennai</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card shadow-sm p-4" style="border-left: 4px solid #3a5a40;">
+                    <p class="text-warning mb-1">★★★★★</p>
+                    <p class="fst-italic">"Handmade soaps are pure and gentle on skin.
+                    No harsh chemicals. Love EarthBloom!"</p>
+                    <p class="fw-bold mb-0 text-success">— Karthik R., Coimbatore</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card shadow-sm p-4" style="border-left: 4px solid #3a5a40;">
+                    <p class="text-warning mb-1">★★★★★</p>
+                    <p class="fst-italic">"Traditional foods taste just like homemade.
+                    Fast delivery and beautiful packaging!"</p>
+                    <p class="fw-bold mb-0 text-success">— Meena L., Madurai</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

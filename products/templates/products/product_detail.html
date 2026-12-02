@@ -1,0 +1,261 @@
+{% extends 'products/base.html' %}
+
+{% block content %}
+
+<div class="mb-3">
+    <a href="{% url 'product_list' %}" class="text-success">← Back to Products</a>
+</div>
+
+<div class="row g-5">
+
+    <!-- LEFT: Images -->
+    <div class="col-md-6">
+        <!-- Main Image -->
+        {% if product.primary_image %}
+            <img src="{{ product.primary_image.image.url }}"
+                 class="img-fluid rounded shadow w-100 mb-3"
+                 style="height: 400px; object-fit: cover;"
+                 id="mainImage">
+        {% else %}
+            <div class="bg-light rounded d-flex align-items-center justify-content-center mb-3"
+                 style="height:400px;">
+                <span class="text-muted">No Image</span>
+            </div>
+        {% endif %}
+
+        <!-- Thumbnail Images -->
+        <div class="d-flex gap-2 flex-wrap">
+            {% for img in product.images.all %}
+                <img src="{{ img.image.url }}"
+                     class="rounded border"
+                     style="width:80px; height:80px; object-fit:cover; cursor:pointer;"
+                     onclick="document.getElementById('mainImage').src='{{ img.image.url }}'">
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- RIGHT: Details -->
+    <div class="col-md-6">
+
+        <!-- Badge -->
+        {% if product.badge %}
+            <span class="badge bg-warning text-dark mb-2">{{ product.badge }}</span>
+        {% endif %}
+
+        <!-- Name -->
+        <h2 class="fw-bold">{{ product.name }}</h2>
+
+        <!-- Category -->
+        <p class="text-muted">{{ product.category }}</p>
+
+        <!-- Rating -->
+        <div class="mb-2">
+            {% for i in "12345" %}
+                {% if forloop.counter <= product.average_rating %}
+                    <span class="text-warning fs-5">★</span>
+                {% else %}
+                    <span class="text-muted fs-5">★</span>
+                {% endif %}
+            {% endfor %}
+            <small class="text-muted">({{ product.review_count }} reviews)</small>
+        </div>
+
+        <!-- Price -->
+        <div class="mb-3">
+            {% if product.discount_price %}
+                <span class="text-decoration-line-through text-muted fs-5">₹{{ product.price }}</span>
+                <span class="text-success fw-bold fs-3 ms-2">₹{{ product.discount_price }}</span>
+                <span class="badge bg-danger ms-2">{{ product.discount_percentage }}% OFF</span>
+            {% else %}
+                <span class="text-success fw-bold fs-3">₹{{ product.price }}</span>
+            {% endif %}
+        </div>
+
+        <!-- Stock -->
+        <div class="mb-3">
+            {% if product.stock > 0 %}
+                <span class="badge bg-success">✅ In Stock ({{ product.stock }} left)</span>
+            {% else %}
+                <span class="badge bg-danger">❌ Out of Stock</span>
+            {% endif %}
+        </div>
+
+        <!-- Weight -->
+        {% if product.weight %}
+            <p class="text-muted">Weight: {{ product.weight }}</p>
+        {% endif %}
+
+        <!-- Short Description -->
+        <p>{{ product.short_description }}</p>
+
+        <hr>
+
+        <!-- Benefits -->
+        {% if product.benefits %}
+        <div class="mb-3">
+            <h5 class="fw-bold text-success">🌿 Benefits</h5>
+            <p>{{ product.benefits }}</p>
+        </div>
+        {% endif %}
+
+        <!-- Ingredients -->
+        {% if product.ingredients %}
+        <div class="mb-3">
+            <h5 class="fw-bold text-success">🌱 Ingredients</h5>
+            <div class="d-flex flex-wrap gap-2">
+                {% for ingredient in product.ingredient_list %}
+                    <span class="badge bg-light text-dark border">{{ ingredient }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- How to Use -->
+        {% if product.how_to_use %}
+        <div class="mb-3">
+            <h5 class="fw-bold text-success">📖 How to Use</h5>
+            <p>{{ product.how_to_use }}</p>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+<hr class="mt-5">
+
+<!-- Reviews Section -->
+<div class="row mt-4">
+    <div class="col-md-8">
+        <h4 class="fw-bold mb-3">
+            ⭐ Reviews
+            <small class="text-muted fs-6">({{ product.review_count }} reviews — avg {{ product.average_rating }}★)</small>
+        </h4>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-success alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Write Review Form -->
+        {% if request.user.is_authenticated %}
+            {% if not user_review %}
+            <div class="card mb-4 shadow-sm">
+                <div class="card-body">
+                    <h5 class="fw-bold">Write a Review</h5>
+                    <form method="POST" action="{% url 'add_review' product.pk %}">
+                        {% csrf_token %}
+
+                        <!-- Star Rating -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Rating</label>
+                            <div class="d-flex gap-2">
+                                {% for i in "12345" %}
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio"
+                                           name="rating" value="{{ forloop.counter }}"
+                                           id="star{{ forloop.counter }}" required>
+                                    <label class="form-check-label" for="star{{ forloop.counter }}">
+                                        {{ forloop.counter }}★
+                                    </label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Title</label>
+                            <input type="text" name="title" class="form-control"
+                                   placeholder="Short summary of your review">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Review</label>
+                            <textarea name="body" class="form-control" rows="3"
+                                      placeholder="Write your review here..." required></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-success">Submit Review</button>
+                    </form>
+                </div>
+            </div>
+            {% else %}
+            <!-- Edit Review Form -->
+            <div class="card mb-4 shadow-sm border-success">
+                <div class="card-body">
+                    <h5 class="fw-bold">Your Review</h5>
+                    <form method="POST" action="{% url 'edit_review' product.pk %}">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Rating</label>
+                            <div class="d-flex gap-2">
+                                {% for i in "12345" %}
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio"
+                                           name="rating" value="{{ forloop.counter }}"
+                                           id="editstar{{ forloop.counter }}"
+                                           {% if user_review.rating == forloop.counter %}checked{% endif %}>
+                                    <label class="form-check-label" for="editstar{{ forloop.counter }}">
+                                        {{ forloop.counter }}★
+                                    </label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Title</label>
+                            <input type="text" name="title" class="form-control"
+                                   value="{{ user_review.title }}">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Review</label>
+                            <textarea name="body" class="form-control" rows="3">{{ user_review.body }}</textarea>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-success">Update Review</button>
+                            <a href="{% url 'delete_review' product.pk %}"
+                               class="btn btn-outline-danger"
+                               onclick="return confirm('Delete your review?')">
+                               🗑️ Delete
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            {% endif %}
+        {% else %}
+            <div class="alert alert-info">
+                Please <a href="/admin/">login</a> to write a review.
+            </div>
+        {% endif %}
+
+        <!-- All Reviews -->
+        {% for review in reviews %}
+        <div class="card mb-3 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <h6 class="fw-bold">{{ review.user }}</h6>
+                    <small class="text-muted">{{ review.created_at|date:"d M Y" }}</small>
+                </div>
+                <div class="text-warning mb-1">
+                    {% for i in "12345" %}
+                        {% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}
+                    {% endfor %}
+                </div>
+                {% if review.title %}
+                    <p class="fw-bold mb-1">{{ review.title }}</p>
+                {% endif %}
+                <p class="mb-0">{{ review.body }}</p>
+            </div>
+        </div>
+        {% empty %}
+            <p class="text-muted">No reviews yet. Be the first to review!</p>
+        {% endfor %}
+
+    </div>
+</div>
+
+{% endblock %}

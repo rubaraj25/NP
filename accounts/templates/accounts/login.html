@@ -1,0 +1,67 @@
+{% extends 'products/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+        <div class="card shadow">
+            <div class="card-body p-4">
+                <h3 class="fw-bold text-center mb-4">🌿 Login</h3>
+
+                <!-- Error Messages -->
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-danger d-flex align-items-center">
+                            <span>❌ {{ message }}</span>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <!-- Form Errors -->
+                {% if form.errors %}
+                    <div class="alert alert-danger">
+                        ❌ Invalid username or password. Please try again.
+                    </div>
+                {% endif %}
+
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Username</label>
+                        <input type="text" name="username"
+                               class="form-control {% if form.errors %}is-invalid{% endif %}"
+                               placeholder="Enter username" required>
+                        {% if form.username.errors %}
+                            <div class="invalid-feedback">
+                                {{ form.username.errors.0 }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Password</label>
+                        <input type="password" name="password"
+                               class="form-control {% if form.errors %}is-invalid{% endif %}"
+                               placeholder="Enter password" required>
+                        {% if form.password.errors %}
+                            <div class="invalid-feedback">
+                                {{ form.password.errors.0 }}
+                            </div>
+                        {% endif %}
+                        {% if form.errors %}
+                            <div class="invalid-feedback d-block">
+                                ❌ Incorrect password. Please try again.
+                            </div>
+                        {% endif %}
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">Login</button>
+                </form>
+
+                <hr>
+                <p class="text-center mb-0">
+                    Don't have an account?
+                    <a href="{% url 'signup' %}" class="text-success fw-bold">Sign Up</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

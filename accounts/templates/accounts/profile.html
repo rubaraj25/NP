@@ -1,0 +1,142 @@
+{% extends 'products/base.html' %}
+
+{% block content %}
+
+<div class="row mt-4">
+
+    <!-- LEFT: Profile Info -->
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body text-center">
+                {% if request.user.profile_picture %}
+                    <img src="{{ request.user.profile_picture.url }}"
+                         class="rounded-circle mb-3"
+                         style="width:120px; height:120px; object-fit:cover;">
+                {% else %}
+                    <div class="rounded-circle bg-success d-flex align-items-center
+                                justify-content-center mx-auto mb-3"
+                         style="width:120px; height:120px;">
+                        <span class="text-white fw-bold fs-1">
+                            {{ request.user.username|first|upper }}
+                        </span>
+                    </div>
+                {% endif %}
+                <h5 class="fw-bold">{{ request.user.get_full_name|default:request.user.username }}</h5>
+                <p class="text-muted">{{ request.user.email }}</p>
+                {% if request.user.phone %}
+                    <p class="text-muted">📞 {{ request.user.phone }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Wishlist Items -->
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="fw-bold mb-3">❤️ My Wishlist</h5>
+                {% if wishlist_items %}
+                    {% for item in wishlist_items %}
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        {% if item.product.primary_image %}
+                            <img src="{{ item.product.primary_image.image.url }}"
+                                 style="width:50px; height:50px; object-fit:cover;"
+                                 class="rounded">
+                        {% endif %}
+                        <div>
+                            <p class="mb-0 fw-bold">{{ item.product.name }}</p>
+                            <small class="text-success">₹{{ item.product.effective_price }}</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    <a href="{% url 'wishlist' %}" class="btn btn-outline-success btn-sm w-100 mt-2">
+                        View All
+                    </a>
+                {% else %}
+                    <p class="text-muted">No items in wishlist.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT: Edit Profile & Change Password -->
+    <div class="col-md-8">
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-success alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Edit Profile -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h5 class="fw-bold mb-3">✏️ Edit Profile</h5>
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">First Name</label>
+                            <input type="text" name="first_name" class="form-control"
+                                   value="{{ request.user.first_name }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Last Name</label>
+                            <input type="text" name="last_name" class="form-control"
+                                   value="{{ request.user.last_name }}">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Email</label>
+                        <input type="email" name="email" class="form-control"
+                               value="{{ request.user.email }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Phone</label>
+                        <input type="text" name="phone" class="form-control"
+                               value="{{ request.user.phone }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Address</label>
+                        <textarea name="address" class="form-control"
+                                  rows="3">{{ request.user.address }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Profile Picture</label>
+                        <input type="file" name="profile_picture" class="form-control">
+                    </div>
+                    <button type="submit" name="update_profile"
+                            class="btn btn-success">Save Changes</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Change Password -->
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="fw-bold mb-3">🔒 Change Password</h5>
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Current Password</label>
+                        <input type="password" name="old_password" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">New Password</label>
+                        <input type="password" name="new_password1" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Confirm New Password</label>
+                        <input type="password" name="new_password2" class="form-control" required>
+                    </div>
+                    <button type="submit" name="change_password"
+                            class="btn btn-success">Change Password</button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

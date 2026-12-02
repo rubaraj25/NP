@@ -1,0 +1,57 @@
+{% extends 'products/base.html' %}
+
+{% block content %}
+
+<!-- Search Bar -->
+<form method="GET" class="mb-4">
+    <div class="input-group">
+        <input type="text" name="q" class="form-control" 
+               placeholder="Search products..." value="{{ query|default:'' }}">
+        <button class="btn btn-success" type="submit">Search</button>
+    </div>
+</form>
+
+<!-- Category Filter -->
+<div class="mb-4">
+    <a href="{% url 'product_list' %}" class="btn btn-outline-success me-2">All</a>
+    {% for category in categories %}
+        <a href="?category={{ category.id }}" class="btn btn-outline-success me-2">
+            {{ category.name }}
+        </a>
+    {% endfor %}
+</div>
+
+<!-- Products Grid -->
+<div class="row">
+    {% for product in products %}
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 shadow-sm">
+            {% if product.images.first %}
+                <img src="{{ product.images.first.image.url }}" 
+                     class="card-img-top" style="height:200px; object-fit:cover;">
+            {% endif %}
+            <div class="card-body">
+                <h5 class="card-title">{{ product.name }}</h5>
+                <p class="card-text text-muted">{{ product.description|truncatewords:15 }}</p>
+                <p class="fw-bold text-success">₹{{ product.price }}</p>
+<div class="text-warning mb-2">
+    {% for i in "12345" %}
+        {% if forloop.counter <= product.average_rating %}★{% else %}☆{% endif %}
+    {% endfor %}
+    <small class="text-muted">({{ product.review_count }} reviews)</small>
+</div>
+                <a href="{% url 'add_to_wishlist' product.pk %}"
+                   class="btn btn-outline-danger w-100 mb-2">❤️ Add to Wishlist</a>
+                <a href="{% url 'add_to_cart' product.pk %}"
+                    class="btn btn-success w-100 mb-2">🛒 Add to Cart</a>
+                <a href="{% url 'product_detail' product.pk %}" 
+                   class="btn btn-success w-100">View Product</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+        <p class="text-muted">No products found.</p>
+    {% endfor %}
+</div>
+
+{% endblock %}
